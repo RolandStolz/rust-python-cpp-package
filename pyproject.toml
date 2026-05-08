@@ -6,11 +6,13 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "maturin>=1.13.1",
-    "c-core-test"
+    # "c-core-test"
+    "cr-cpp-core-py"
 ]
 
 [tool.uv.sources]
 c-core-test = { path = "/Users/roland/Development/cps/c_core_test" }
+cr-cpp-core-py = { path = "/Users/roland/Development/cps/cpp_core_test" }
 
 [build-system]
 requires = ["maturin>=1.9.4,<2"]

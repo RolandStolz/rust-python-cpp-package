@@ -8,5 +8,6 @@ name = "rust_python_module"
 crate-type = ["cdylib"]
 
 [dependencies]
-c_rust_module = { path = "/Users/roland/Development/cps/c_core_test" }
+# c_rust_module = { path = "/Users/roland/Development/cps/c_core_test" }
+cpp_rust_module = { path = "/Users/roland/Development/cps/cpp_core_test" }
 pyo3 = "0.28.3"

@@ -1,0 +1,2 @@
+- pyo3-stub-gen does not work with the PointRef addr() trick
+- the addr() trick also seemlessly works with autocxx created structs
