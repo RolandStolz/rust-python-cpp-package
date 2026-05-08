@@ -12,11 +12,15 @@ pub fn print_state(s: &State) {
 }
 
 pub fn print_lanelet(l: &Lanelet) {
-let left = l.get_left();
-      let right = l.get_right();
-      print!("Lanelet: id={}, left=[", l.get_id()); // or whatever id accessor exists
-      for p in left.iter() { print!("({},{}, addr {:p}) ", p.x, p.y, &p); }
-      print!("], right=[");
-      for p in right.iter() { print!("({},{}, addr {:p}) ", p.x, p.y, &p); }
-      println!("]");
+    let left = l.get_left();
+    let right = l.get_right();
+    print!("Lanelet: id={}, left=[", l.get_id());
+    for p in left.iter() {
+        print!("({},{}, addr {:p}) ", p.x, p.y, &p);
+    }
+    print!("], right=[");
+    for p in right.iter() {
+        print!("({},{}, addr {:p}) ", p.x, p.y, &p);
+    }
+    println!("]");
 }

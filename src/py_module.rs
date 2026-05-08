@@ -1,10 +1,36 @@
+use pyo3::{PyErr, exceptions::PyValueError, prelude::*};
+
+fn check_python_type<'py>(
+    obj: pyo3::Borrowed<'_, 'py, pyo3::PyAny>,
+    expected_type_tag: &str,
+) -> Result<usize, PyErr> {
+    let addr: usize = obj.call_method0("_addr")?.extract()?;
+
+    // Check null address
+    if addr == 0 {
+        return Err(PyValueError::new_err("null addr"));
+    }
+
+    // Check same tag provided in nanobind
+    let call_result = obj.call_method0("_cr_type_tag")?;
+    let type_tag: &str = call_result.extract()?;
+    if type_tag != expected_type_tag {
+        return Err(PyValueError::new_err(format!(
+            "expected type '{}', got '{}'",
+            expected_type_tag, type_tag
+        )));
+    }
+
+    Ok(addr)
+}
+
 #[pyo3::pymodule]
 pub mod rust_python_module {
     // use c_rust_module::{Point, State};
-    use cpp_rust_module::cr::{Point, State, Lanelet};
+    use cpp_rust_module::cr::{Lanelet, Point, State};
     use pyo3::{PyErr, prelude::*};
 
-    use crate::rust_module;
+    use crate::{py_module::check_python_type, rust_module};
 
     /// Zero-copy borrow of a C `Point` living inside a Python object that
     /// exposes `.addr()` returning the raw pointer (as int).
@@ -14,8 +40,7 @@ pub mod rust_python_module {
         type Error = PyErr;
 
         fn extract(obj: pyo3::Borrowed<'_, 'py, pyo3::PyAny>) -> Result<Self, Self::Error> {
-            // This returns Err(PyErr) (AttributeError) when the method addr() doesn't exist
-            let addr: usize = obj.call_method0("addr")?.extract()?;
+            let addr = check_python_type(obj, "Point")?;
 
             // SAFETY: `addr` points to a `Point` inside a Python object whose
             // lifetime is at least 'py (pyo3 holds it for the call duration).
@@ -41,7 +66,7 @@ pub mod rust_python_module {
         type Error = PyErr;
 
         fn extract(obj: pyo3::Borrowed<'_, 'py, pyo3::PyAny>) -> Result<Self, Self::Error> {
-            let addr: usize = obj.call_method0("addr")?.extract()?;
+            let addr = check_python_type(obj, "State")?;
             Ok(Self(unsafe { &*(addr as *const State) }))
         }
     }
@@ -52,7 +77,7 @@ pub mod rust_python_module {
         type Error = PyErr;
 
         fn extract(obj: pyo3::Borrowed<'_, 'py, pyo3::PyAny>) -> Result<Self, Self::Error> {
-            let addr: usize = obj.call_method0("addr")?.extract()?;
+            let addr = check_python_type(obj, "Lanelet")?;
             Ok(Self(unsafe { &*(addr as *const Lanelet) }))
         }
     }
@@ -68,7 +93,7 @@ pub mod rust_python_module {
         rust_module::print_state(state.0);
     }
 
-        #[pyfunction]
+    #[pyfunction]
     pub fn print_lanelet(lanelet: LaneletRef<'_>) {
         rust_module::print_lanelet(lanelet.0);
     }

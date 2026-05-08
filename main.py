@@ -17,8 +17,8 @@ def main():
     lanelet = c_m.create_dummy_lanelet()
     lanelet.id = 99
 
-    print(lanelet.get_left()[0].addr())
-    print(hex(lanelet.get_left()[0].addr()))
+    print(lanelet.get_left()[0]._addr())
+    print(hex(lanelet.get_left()[0]._addr()))
 
     r_m.print_lanelet(lanelet)
     r_m.print_lanelet(lanelet)
